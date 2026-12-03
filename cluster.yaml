@@ -1,0 +1,12 @@
+# k3d cluster config: k3d cluster create --config cluster.yaml
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: argo-kafka
+servers: 1
+agents: 1
+ports:
+  # Kafka EXTERNAL listener (NodePort 30094) -> localhost:9094 on your machine
+  - port: 9094:30094
+    nodeFilters:
+      - server:0

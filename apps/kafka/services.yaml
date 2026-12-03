@@ -1,0 +1,35 @@
+# Headless service: stable DNS for the broker pod (kafka-0.kafka-headless)
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-headless
+  labels: {app: kafka}
+spec:
+  clusterIP: None
+  selector: {app: kafka}
+  ports:
+    - {name: plaintext, port: 9092}
+    - {name: controller, port: 9093}
+---
+# In-cluster clients: kafka.kafka.svc.cluster.local:9092
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  labels: {app: kafka}
+spec:
+  selector: {app: kafka}
+  ports:
+    - {name: plaintext, port: 9092}
+---
+# Host clients: localhost:9094 (k3d maps 9094 -> NodePort 30094)
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-external
+  labels: {app: kafka}
+spec:
+  type: NodePort
+  selector: {app: kafka}
+  ports:
+    - {name: external, port: 9094, targetPort: 9094, nodePort: 30094}
